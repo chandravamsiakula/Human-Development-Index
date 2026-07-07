@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="hero-text animate-fade-in">
+        <span class="badge">Machine Learning Project</span>
+        <h1>Predicting Human Development Index</h1>
+        <p class="lead">Human Development Index (HDI) is a summary measure of average achievement in key dimensions of human development: a long and healthy life, being knowledgeable, and having a decent standard of living. Build predictive models and run simulated predictions using our intelligent tool.</p>
+        <div class="hero-ctas">
+            <a href="{{ url_for('predict') }}" class="btn btn-primary btn-large">
+                <i class="fa-solid fa-gauge-high"></i> Start Prediction App
+            </a>
+            <a href="{{ url_for('visualizations') }}" class="btn btn-secondary btn-large">
+                <i class="fa-solid fa-chart-column"></i> Explore EDA
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="hdi-pillars">
+    <h2 class="section-title">The Three Pillars of HDI</h2>
+    <p class="section-subtitle">How human development is measured and predicted by our regression engine</p>
+    
+    <div class="grid grid-3">
+        <div class="card card-hover pillar-card">
+            <div class="pillar-icon text-red">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+            <h3>1. Long & Healthy Life</h3>
+            <p class="pillar-metric">Measured by: <strong>Life Expectancy at Birth</strong></p>
+            <p>The health dimension is assessed by life expectancy at birth, calculated using the minimum value of 20 years and maximum value of 85 years as set by the UN.</p>
+        </div>
+        
+        <div class="card card-hover pillar-card">
+            <div class="pillar-icon text-blue">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h3>2. Access to Education</h3>
+            <p class="pillar-metric">Measured by: <strong>Mean Years of Schooling</strong></p>
+            <p>The education dimension is calculated by the mean years of schooling for adults aged 25 years and older, reflecting educational opportunities and achievement.</p>
+        </div>
+        
+        <div class="card card-hover pillar-card">
+            <div class="pillar-icon text-green">
+                <i class="fa-solid fa-sack-dollar"></i>
+            </div>
+            <h3>3. Standard of Living</h3>
+            <p class="pillar-metric">Measured by: <strong>Gross National Income (GNI)</strong></p>
+            <p>The standard of living dimension is measured by GNI per capita (PPP $), expressing the purchasing power parity and average financial capacity of individuals.</p>
+        </div>
+    </div>
+</section>
+
+<section class="model-stats">
+    <div class="card model-details-card">
+        <div class="card-body">
+            <div class="model-intro">
+                <h2>Trained ML Model Performance</h2>
+                <p>We trained a <strong>Linear Regression</strong> model on the global human development dataset. The model successfully fits the target HDI score using the three indicators as independent variables.</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <span class="stat-num text-emerald">{{ "%.2f" | format(metrics.r2 * 100) }}%</span>
+                    <span class="stat-label">R-Squared (R² Accuracy)</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-num text-blue">{{ "%.4f" | format(metrics.mae) }}</span>
+                    <span class="stat-label">Mean Absolute Error (MAE)</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-num text-amber">{{ "%.4f" | format(metrics.rmse) }}</span>
+                    <span class="stat-label">Root Mean Squared Error (RMSE)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

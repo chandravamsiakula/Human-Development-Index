@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="prediction-section">
+    <div class="section-header text-center">
+        <span class="badge">Predictive Engine</span>
+        <h1>HDI Predictor Terminal</h1>
+        <p class="lead">Simulate human development progress by adjusting key health, education, and economic indicators.</p>
+    </div>
+
+    <div class="grid grid-2-1">
+        <!-- Input Form -->
+        <div class="card form-card">
+            <div class="card-header">
+                <h2>Adjust Indicators</h2>
+                <p>Move the sliders below to define the country's development profile.</p>
+            </div>
+            <form action="{{ url_for('predict') }}" method="POST" class="predict-form">
+                
+                <!-- Life Expectancy Slider -->
+                <div class="form-group">
+                    <div class="slider-header">
+                        <label for="life_exp">
+                            <i class="fa-solid fa-heart-pulse text-red"></i> Life Expectancy at Birth (Years)
+                        </label>
+                        <span class="slider-val" id="val-life_exp">{{ form_data.life_exp }}</span>
+                    </div>
+                    <input type="range" class="form-range" id="life_exp" name="life_exp" 
+                           min="{{ "%.1f" | format(limits['Life Expectancy']['min']) }}" 
+                           max="{{ "%.1f" | format(limits['Life Expectancy']['max']) }}" 
+                           step="0.1" value="{{ form_data.life_exp }}">
+                    <div class="slider-limits">
+                        <span>Min: {{ "%.1f" | format(limits['Life Expectancy']['min']) }} yrs</span>
+                        <span>Max: {{ "%.1f" | format(limits['Life Expectancy']['max']) }} yrs</span>
+                    </div>
+                </div>
+
+                <!-- Mean Years of Schooling Slider -->
+                <div class="form-group">
+                    <div class="slider-header">
+                        <label for="schooling">
+                            <i class="fa-solid fa-graduation-cap text-blue"></i> Mean Years of Schooling (Years)
+                        </label>
+                        <span class="slider-val" id="val-schooling">{{ form_data.schooling }}</span>
+                    </div>
+                    <input type="range" class="form-range" id="schooling" name="schooling" 
+                           min="{{ "%.1f" | format(limits['Mean Years of Schooling']['min']) }}" 
+                           max="{{ "%.1f" | format(limits['Mean Years of Schooling']['max']) }}" 
+                           step="0.1" value="{{ form_data.schooling }}">
+                    <div class="slider-limits">
+                        <span>Min: {{ "%.1f" | format(limits['Mean Years of Schooling']['min']) }} yrs</span>
+                        <span>Max: {{ "%.1f" | format(limits['Mean Years of Schooling']['max']) }} yrs</span>
+                    </div>
+                </div>
+
+                <!-- GNI Per Capita Slider -->
+                <div class="form-group">
+                    <div class="slider-header">
+                        <label for="gni">
+                            <i class="fa-solid fa-sack-dollar text-green"></i> GNI Per Capita (PPP USD)
+                        </label>
+                        <span class="slider-val" id="val-gni">${{ "{:,}".format(form_data.gni | int) }}</span>
+                    </div>
+                    <!-- Using a log-ish step or step size for cleaner standard of living adjustments -->
+                    <input type="range" class="form-range" id="gni" name="gni" 
+                           min="{{ limits['GNI Per Capita']['min'] | int }}" 
+                           max="{{ limits['GNI Per Capita']['max'] | int }}" 
+                           step="100" value="{{ form_data.gni | int }}">
+                    <div class="slider-limits">
+                        <span>Min: ${{"{:,}".format(limits['GNI Per Capita']['min'] | int)}}</span>
+                        <span>Max: ${{"{:,}".format(limits['GNI Per Capita']['max'] | int)}}</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-large">
+                    <i class="fa-solid fa-calculator"></i> Calculate Predicted HDI
+                </button>
+            </form>
+        </div>
+
+        <!-- Result Panel -->
+        <div class="card result-card {% if prediction is none %}empty-state{% endif %}">
+            {% if prediction is not none %}
+                <div class="card-header text-center">
+                    <h2>Prediction Result</h2>
+                    <p>Estimated score based on Linear Regression model</p>
+                </div>
+                <div class="result-body text-center animate-pop-in">
+                    <!-- Gauge wrapper -->
+                    <div class="gauge-wrapper">
+                        <div class="hdi-gauge" style="--hdi-val: {{ prediction }}; --hdi-color: {{ classification.color }};">
+                            <div class="gauge-center">
+                                <span class="gauge-number">{{ "%.3f" | format(prediction) }}</span>
+                                <span class="gauge-label">HDI Score</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Development Classification -->
+                    <div class="classification-box" style="border-left: 4px solid {{ classification.color }}; background-color: {{ classification.bg }};">
+                        <h3 style="color: {{ classification.color }};">{{ classification.class }}</h3>
+                        <p>{{ classification.desc }}</p>
+                    </div>
+
+                    <!-- Detailed Explanation -->
+                    <div class="prediction-breakdown text-left">
+                        <h4>Pillars Summary:</h4>
+                        <ul>
+                            <li><i class="fa-solid fa-check text-emerald"></i> Health Index: Life span set at <strong>{{ form_data.life_exp }}</strong> years.</li>
+                            <li><i class="fa-solid fa-check text-emerald"></i> Education Index: Achievement level at <strong>{{ form_data.schooling }}</strong> years of education.</li>
+                            <li><i class="fa-solid fa-check text-emerald"></i> Standard of Living Index: Economic baseline at <strong>${{ "{:,}".format(form_data.gni | int) }}</strong> GNI per capita.</li>
+                        </ul>
+                    </div>
+                </div>
+            {% else %}
+                <div class="result-body empty-body text-center">
+                    <div class="empty-icon">
+                        <i class="fa-solid fa-circle-question text-muted"></i>
+                    </div>
+                    <h3>Awaiting Inputs</h3>
+                    <p>Configure the indicators on the left panel and click <strong>Calculate Predicted HDI</strong> to run the machine learning simulation.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Slider Dynamic Values Script -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const sliders = [
+            { id: 'life_exp', prefix: '', suffix: ' yrs' },
+            { id: 'schooling', prefix: '', suffix: ' yrs' },
+            { id: 'gni', prefix: '$', suffix: '', isCurrency: true }
+        ];
+
+        sliders.forEach(slider => {
+            const input = document.getElementById(slider.id);
+            const valDisplay = document.getElementById(`val-${slider.id}`);
+
+            if (input && valDisplay) {
+                input.addEventListener('input', function() {
+                    let val = parseFloat(this.value);
+                    if (slider.isCurrency) {
+                        valDisplay.textContent = slider.prefix + val.toLocaleString() + slider.suffix;
+                    } else {
+                        valDisplay.textContent = slider.prefix + val.toFixed(1) + slider.suffix;
+                    }
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

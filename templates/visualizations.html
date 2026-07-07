@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="visualizations-section">
+    <div class="section-header text-center">
+        <span class="badge">Exploratory Data Analysis (EDA)</span>
+        <h1>Global Development Insights</h1>
+        <p class="lead">Explore the relationships, distributions, and trends identified in the Human Development Index dataset using Matplotlib and Seaborn.</p>
+    </div>
+
+    <!-- Layout: Interactive Tabbed Panel -->
+    <div class="viz-container">
+        <div class="viz-sidebar">
+            <div class="card nav-card">
+                <ul class="viz-nav-tabs">
+                    {% for plot in plots %}
+                        <li>
+                            <button class="viz-tab-btn {% if loop.first %}active{% endif %}" data-target="plot-{{ loop.index0 }}">
+                                <i class="fa-solid fa-chart-simple"></i>
+                                <span>{{ plot.name }}</span>
+                            </button>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <div class="card info-card">
+                <h3>ML Data Pipeline</h3>
+                <p>During the data pipeline execution (<code>train_model.py</code>), the raw WHO dataset undergoes missing-value imputation and is analyzed to discover key patterns. These plots are output directly by the Python visualization libraries.</p>
+            </div>
+        </div>
+
+        <div class="viz-display">
+            {% for plot in plots %}
+                <div class="viz-content-panel {% if loop.first %}show{% endif %}" id="plot-{{ loop.index0 }}">
+                    <div class="card viz-display-card">
+                        <div class="card-header">
+                            <h2>{{ plot.name }}</h2>
+                            <p class="plot-desc">{{ plot.desc }}</p>
+                        </div>
+                        <div class="plot-image-wrapper">
+                            <!-- Link or render image -->
+                            <img src="{{ url_for('static', filename='images/' + plot.file) }}" alt="{{ plot.name }}" class="img-fluid responsive-img">
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Tab switcher script -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const tabBtns = document.querySelectorAll('.viz-tab-btn');
+        const panels = document.querySelectorAll('.viz-content-panel');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons
+                tabBtns.forEach(b => b.classList.remove('active'));
+                // Hide all panels
+                panels.forEach(p => p.classList.remove('show'));
+
+                // Add active class to current button
+                this.classList.add('active');
+                
+                // Show matching panel
+                const targetId = this.getAttribute('data-target');
+                const targetPanel = document.getElementById(targetId);
+                if (targetPanel) {
+                    targetPanel.classList.add('show');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
