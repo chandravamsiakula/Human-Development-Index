@@ -1,9 +1,9 @@
 # Human Development Index (HDI) Predictor
 
 This project is a web application built with Python and Flask that predicts a country's Human Development Index (HDI) score using a Machine Learning (Linear Regression) model. The prediction is based on the three official pillars of human development:
-1. **Health**: Measured by Life Expectancy at birth (years).
+1. **Health**: Measured by Life Expectancy at birth (years)....
 2. **Education**: Measured by Mean Years of Schooling (years).
-3. **Economics**: Measured by Gross National Income (GNI) per Capita (USD).
+3. **Economics**: Measured by Gross National Income (GNI) per Capita (USD)..
 
 The application also includes an Exploratory Data Analysis (EDA) dashboard displaying correlation matrices, feature distributions, and regression plots generated from the source dataset.
 
