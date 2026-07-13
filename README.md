@@ -80,7 +80,7 @@ Once the server starts and displays `* Running on http://127.0.0.1:5000`, open y
 
 ## How It Works
 
-* **Model Training**: A Linear Regression model is trained using scikit-learn on the dataset. It learns the relationship between Life Expectancy, Schooling, GNI, and the final HDI score.
+* **Model Training**: A Linear Regression model is trained using scikit-learn on the dataset. It learns the relationship between Life Expectancy, Schooling, GNI, and the final HDI score..
 * **Inputs & Preprocessing**: The application takes the raw values from the UI sliders, ensures they are within realistic limits, and passes them to the model.
 * **Output Classification**: The predicted score (between 0.0 and 1.0) is classified into one of the four official UN human development tiers:
   * **Very High** (>= 0.800)
